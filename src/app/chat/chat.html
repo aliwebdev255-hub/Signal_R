@@ -1,0 +1,50 @@
+<div class="container mt-4">
+
+  <h2>SignalR Chat</h2>
+
+  <!-- USER INPUT -->
+
+  <input
+    type="text"
+    [(ngModel)]="user"
+    placeholder="Enter Name"
+    class="form-control mb-2"
+  />
+
+  <!-- MESSAGE INPUT -->
+
+  <input
+    type="text"
+    [(ngModel)]="message"
+    placeholder="Enter Message"
+    class="form-control mb-2"
+  />
+
+  <!-- BUTTON -->
+
+  <button
+    class="btn btn-primary"
+    (click)="send()">
+
+    Send
+
+  </button>
+
+  <hr>
+
+  <!-- MESSAGE LIST -->
+
+  <div
+    *ngFor="
+      let msg of notificationService.messages
+    "
+    class="mb-2"
+  >
+
+    <b>{{msg.user}}</b> :
+
+    {{msg.message}}
+
+  </div>
+
+</div>

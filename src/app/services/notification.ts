@@ -8,31 +8,64 @@ export class NotificationSrevice {
 
   private hubConnection!: signalR.HubConnection;
 
-  constructor() { }
+  public messages: any[] = [];
 
-  // STEP 1: Start connection
+  private listenerAdded = false;
+
+  constructor() {}
+
+  // START CONNECTION
   startConnection() {
+
+    // prevent multiple connections
+    if (this.hubConnection?.state === signalR.HubConnectionState.Connected) {
+      return;
+    }
+
     this.hubConnection = new signalR.HubConnectionBuilder()
-      .withUrl('https://localhost:7060/notificationHub') 
+      .withUrl('https://localhost:7060/notificationHub')
       .withAutomaticReconnect()
       .build();
 
-    this.hubConnection
-      .start()
-      .then(() => console.log('✅ SignalR Connected'))
-      .catch(err => console.log('❌ Connection Error: ', err));
+    this.hubConnection.start()
+      .then(() => {
+
+        console.log('✅ SignalR Connected');
+
+        this.addMessageListener(); // attach listener once
+
+      })
+      .catch(err => console.log('❌ Connection Error:', err));
   }
 
-  // STEP 2: Listen for messages
-  addNotificationListener(callback: (message: string) => void) {
-    this.hubConnection.on('ReceiveNotification', (message) => {
-      callback(message);
+  // RECEIVE MESSAGE
+  addMessageListener() {
+
+    if (this.listenerAdded) return; // prevent duplicates
+
+    this.listenerAdded = true;
+
+    this.hubConnection.on('ReceiveMessage', (user, message) => {
+
+      console.log("Received:", user, message);
+
+      this.messages.push({ user, message });
+
     });
   }
 
-  // STEP 3: Check connection status
+  // SEND MESSAGE
+  sendMessage(user: string, message: string) {
+
+    console.log("Sending:", user, message);
+
+    this.hubConnection.invoke('SendMessage', user, message)
+      .catch(err => console.log(err));
+  }
+
+  // CONNECTION STATUS
   isConnected(): boolean {
+
     return this.hubConnection?.state === signalR.HubConnectionState.Connected;
   }
 }
-
